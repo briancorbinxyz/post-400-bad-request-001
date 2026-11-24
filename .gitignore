@@ -1,0 +1,13 @@
+target/
+target-nightly/
+.venv/
+*.log
+*.done
+Cargo.lock.bak
+# Mojo build outputs
+j4s-mojo/j4s
+j4s-mojo/j4s-*
+j4s-mojo/j4s_portable
+j4s-mojo/unguarded
+j4s-mojo/unguarded-*
+j4s-mojo/probe/

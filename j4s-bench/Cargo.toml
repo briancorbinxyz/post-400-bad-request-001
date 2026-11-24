@@ -1,0 +1,28 @@
+[package]
+name = "j4s-bench"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+doctest = false
+
+[features]
+# Adds the store_select variant. Needs a nightly compiler (portable_simd).
+nightly = []
+
+[dev-dependencies]
+criterion = "0.5"
+
+[[bench]]
+name = "store"
+harness = false
+
+[[example]]
+name = "store_select"
+required-features = ["nightly"]
+
+[profile.release]
+codegen-units = 1
+
+[profile.bench]
+codegen-units = 1
