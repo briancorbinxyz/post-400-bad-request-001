@@ -70,6 +70,11 @@ pub fn decode_tail(src: &[u8], dst: &mut [u8]) -> Result<usize, DecodeError> {
             out -= 1;
         }
     }
+    // A character left over, or '=' before the padding, is for the careful path to judge.
+    let pads = src.len() / 4 * 3 - out;
+    if src.len() % 4 != 0 || src[..src.len() - pads].contains(&b'=') {
+        return decode_careful(src, dst);
+    }
     let mut decoded = [0u8; 48];
     for (i, group) in src.chunks_exact(4).enumerate() {
         let mut bits = 0u32;
@@ -128,6 +133,11 @@ pub fn decode_tail_checked(src: &[u8], dst: &mut [u8]) -> Result<usize, DecodeEr
     let Some(out) = checked_output_size(src) else {
         return decode_careful(src, dst);
     };
+    // A character left over, or '=' before the padding, is for the careful path to judge.
+    let pads = src.len() / 4 * 3 - out;
+    if src.len() % 4 != 0 || src[..src.len() - pads].contains(&b'=') {
+        return decode_careful(src, dst);
+    }
     let mut decoded = [0u8; 48];
     for (i, group) in src.chunks_exact(4).enumerate() {
         let mut bits = 0u32;

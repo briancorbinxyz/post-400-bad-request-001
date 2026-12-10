@@ -13,7 +13,7 @@ trigger for a real JVM.
 
 | Folder | What it is | Needs |
 | --- | --- | --- |
-| `tail/` | A small model of the decoder's tail arithmetic in safe Rust, with the two test suites the article runs a mutation tool against. | Any machine with Rust. |
+| `tail/` | A small model of the decoder's tail arithmetic in safe Rust, with the two test suites the article runs a mutation tool against, and a third (`malformed.rs`) that holds the fast tail to the careful path. | Any machine with Rust. |
 | `j4s-bench/` | A real AVX-512 VBMI Base64 decoder in Rust, in several versions that differ only in how decoded bytes are stored. Tests, a Criterion benchmark and a hand-written timing loop. | x86-64 with AVX-512 VBMI and BMI2. |
 | `j4s-mojo/` | The same kernel in Mojo: with x86 intrinsics (`j4s.mojo`), without them (`j4s_portable.mojo`), and the unguarded arithmetic on Java4Shell's input shape (`unguarded.mojo`). | Same hardware, Mojo 1.2. |
 
