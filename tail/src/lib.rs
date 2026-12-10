@@ -56,6 +56,13 @@ pub fn decode_careful(src: &[u8], dst: &mut [u8]) -> Result<usize, DecodeError> 
     Ok(w)
 }
 
+/// Whole blocks of four, with '=' only as the last one's padding. Anything else, such as a
+/// character left over, is for the careful path to judge.
+fn is_whole_blocks(src: &[u8]) -> bool {
+    let digits = src.iter().position(|&c| c == b'=').unwrap_or(src.len());
+    src.len() % 4 == 0 && src.len() - digits <= 2 && src[digits..].iter().all(|&c| c == b'=')
+}
+
 /// The fast tail: 1 to 63 bytes left. The output size is (len / 4) * 3, less
 /// one for each '=' at the end, and that many bytes are stored.
 pub fn decode_tail(src: &[u8], dst: &mut [u8]) -> Result<usize, DecodeError> {
@@ -69,6 +76,9 @@ pub fn decode_tail(src: &[u8], dst: &mut [u8]) -> Result<usize, DecodeError> {
         if src[src.len() - 2] == b'=' {
             out -= 1;
         }
+    }
+    if !is_whole_blocks(src) {
+        return decode_careful(src, dst);
     }
     let mut decoded = [0u8; 48];
     for (i, group) in src.chunks_exact(4).enumerate() {
@@ -128,6 +138,9 @@ pub fn decode_tail_checked(src: &[u8], dst: &mut [u8]) -> Result<usize, DecodeEr
     let Some(out) = checked_output_size(src) else {
         return decode_careful(src, dst);
     };
+    if !is_whole_blocks(src) {
+        return decode_careful(src, dst);
+    }
     let mut decoded = [0u8; 48];
     for (i, group) in src.chunks_exact(4).enumerate() {
         let mut bits = 0u32;
